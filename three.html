@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP Three.js - Premier pas | Votre Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Styles spécifiques pour la page Three.js */
+        .threejs-section {
+            background: rgba(10, 10, 26, 0.9);
+            padding: 100px 5% 50px;
+            min-height: 100vh;
+        }
+        
+        .threejs-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .threejs-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .threejs-header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            color: #4acfee;
+        }
+        
+        .threejs-header .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+            color: #ccc;
+        }
+        
+        .threejs-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 900px) {
+            .threejs-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .scene-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            border: 1px solid rgba(74, 207, 238, 0.3);
+        }
+        
+        #three-scene {
+            width: 100%;
+            height: 400px;
+            display: block;
+        }
+        
+        .controls {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(74, 207, 238, 0.2);
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+        }
+        
+        .controls h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(74, 207, 238, 0.3);
+            padding-bottom: 10px;
+            color: #4acfee;
+        }
+        
+        .controls h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #4acfee;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .threejs-btn {
+            background: rgba(74, 207, 238, 0.8);
+            border: none;
+            color: #0a0a1a;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .threejs-btn:hover {
+            background: rgba(74, 207, 238, 1);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(74, 207, 238, 0.3);
+        }
+        
+        .threejs-btn.active {
+            background: #3ab8d6;
+            color: white;
+        }
+        
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.active {
+            border-color: #4acfee;
+            transform: scale(1.1);
+        }
+        
+        .explanation {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            line-height: 1.6;
+            border: 1px solid rgba(74, 207, 238, 0.2);
+        }
+        
+        .explanation h2 {
+            color: #4acfee;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(74, 207, 238, 0.3);
+            padding-bottom: 10px;
+        }
+        
+        .explanation h3 {
+            color: #4acfee;
+            font-size: 1.3rem;
+            margin: 25px 0 15px;
+        }
+        
+        .explanation p {
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+        
+        .code-block {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: monospace;
+            color: #fff;
+            border-left: 3px solid #4acfee;
+        }
+        
+        .info-box {
+            background: rgba(74, 207, 238, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 3px solid #4acfee;
+        }
+        
+        .info-box p {
+            margin: 0;
+            color: #4acfee;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #4acfee;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            color: #fff;
+            transform: translateX(-5px);
+        }
+    </style>
+</head>
+<body>
+
+
+    <!-- Section Three.js -->
+    <section class="threejs-section">
+        <div class="threejs-container">
+            <div class="threejs-header">
+                <h1>TP Three.js</h1>
+                </div>
+            
+            <div class="threejs-content">
+                <div class="scene-container">
+                    <canvas id="three-scene"></canvas>
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <h2>Contrôles</h2>
+                        
+                        <h3>Formes géométriques</h3>
+                        <div class="button-group">
+                            <button id="cube-btn" class="threejs-btn active">Cube</button>
+                            <button id="sphere-btn" class="threejs-btn">Sphère</button>
+                            <button id="cylinder-btn" class="threejs-btn">Cylindre</button>
+                            <button id="torus-btn" class="threejs-btn">Tore</button>
+                        </div>
+                        
+                        <h3>Couleurs</h3>
+                        <div class="color-picker">
+                            <div class="color-option active" style="background-color: #3498db;" data-color="0x3498db"></div>
+                            <div class="color-option" style="background-color: #e74c3c;" data-color="0xe74c3c"></div>
+                            <div class="color-option" style="background-color: #2ecc71;" data-color="0x2ecc71"></div>
+                            <div class="color-option" style="background-color: #f1c40f;" data-color="0xf1c40f"></div>
+                            <div class="color-option" style="background-color: #9b59b6;" data-color="0x9b59b6"></div>
+                            <div class="color-option" style="background-color: #1abc9c;" data-color="0x1abc9c"></div>
+                        </div>
+                        
+                        <h3>Matériaux</h3>
+                        <div class="button-group">
+                            <button id="basic-btn" class="threejs-btn active">Basic</button>
+                            <button id="normal-btn" class="threejs-btn">Normal</button>
+                            <button id="lambert-btn" class="threejs-btn">Lambert</button>
+                            <button id="phong-btn" class="threejs-btn">Phong</button>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <p><strong>Astuce :</strong> Faites glisser la souris pour faire pivoter l'objet. Utilisez la molette pour zoomer/dézoomer.</p>
+                    </div>
+                </div>
+            </div>
+                
+                <a href="index.html#tps-project" class="back-btn">
+                    <span>← Retour aux projets</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- OrbitControls pour la navigation à la souris -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    
+    <script>
+        // Variables globales
+        let scene, camera, renderer, controls;
+        let currentObject = null;
+        let currentMaterial = 'basic';
+        
+        // Initialisation de la scène Three.js
+        function init() {
+            // Création de la scène
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0a1a);
+            
+            // Création du rendu
+            renderer = new THREE.WebGLRenderer({ 
+                canvas: document.getElementById('three-scene'),
+                antialias: true 
+            });
+            renderer.setSize(document.querySelector('.scene-container').clientWidth, 400);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            
+            // Création de la caméra
+            camera = new THREE.PerspectiveCamera(50, document.querySelector('.scene-container').clientWidth / 400, 0.1, 1000);
+            camera.position.z = 5;
+            
+            // Ajout des contrôles Orbit
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            
+            // Ajout de lumières
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(1, 1, 1);
+            scene.add(directionalLight);
+            
+            // Création du cube initial
+            createCube();
+            
+            // Gestion du redimensionnement de la fenêtre
+            window.addEventListener('resize', onWindowResize);
+            
+            // Démarrage de l'animation
+            animate();
+        }
+        
+        // Création d'un cube
+        function createCube() {
+            if (currentObject) scene.remove(currentObject);
+            
+            const geometry = new THREE.BoxGeometry(1, 1, 1);
+            const material = createMaterial(0x3498db);
+            currentObject = new THREE.Mesh(geometry, material);
+            scene.add(currentObject);
+        }
+        
+        // Création d'une sphère
+        function createSphere() {
+            if (currentObject) scene.remove(currentObject);
+            
+            const geometry = new THREE.SphereGeometry(1, 32, 32);
+            const material = createMaterial(0x3498db);
+            currentObject = new THREE.Mesh(geometry, material);
+            scene.add(currentObject);
+        }
+        
+        // Création d'un cylindre
+        function createCylinder() {
+            if (currentObject) scene.remove(currentObject);
+            
+            const geometry = new THREE.CylinderGeometry(0.5, 0.5, 2, 32);
+            const material = createMaterial(0x3498db);
+            currentObject = new THREE.Mesh(geometry, material);
+            scene.add(currentObject);
+        }
+        
+        // Création d'un tore
+        function createTorus() {
+            if (currentObject) scene.remove(currentObject);
+            
+            const geometry = new THREE.TorusGeometry(1, 0.4, 16, 100);
+            const material = createMaterial(0x3498db);
+            currentObject = new THREE.Mesh(geometry, material);
+            scene.add(currentObject);
+        }
+        
+        // Création du matériau selon le type sélectionné
+        function createMaterial(color) {
+            switch(currentMaterial) {
+                case 'basic':
+                    return new THREE.MeshBasicMaterial({ color: color });
+                case 'normal':
+                    return new THREE.MeshNormalMaterial();
+                case 'lambert':
+                    return new THREE.MeshLambertMaterial({ color: color });
+                case 'phong':
+                    return new THREE.MeshPhongMaterial({ 
+                        color: color, 
+                        shininess: 100 
+                    });
+                default:
+                    return new THREE.MeshBasicMaterial({ color: color });
+            }
+        }
+        
+        // Mise à jour de la couleur de l'objet
+        function updateColor(color) {
+            if (currentObject && currentMaterial !== 'normal') {
+                currentObject.material.color.setHex(color);
+            }
+        }
+        
+        // Animation de la scène
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            if (currentObject) {
+                currentObject.rotation.x += 0.01;
+                currentObject.rotation.y += 0.005;
+            }
+            
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        
+        // Gestion du redimensionnement de la fenêtre
+        function onWindowResize() {
+            camera.aspect = document.querySelector('.scene-container').clientWidth / 400;
+            camera.updateProjectionMatrix();
+            renderer.setSize(document.querySelector('.scene-container').clientWidth, 400);
+        }
+        
+        // Configuration des événements des boutons
+        document.getElementById('cube-btn').addEventListener('click', function() {
+            setActiveButton('cube-btn');
+            createCube();
+        });
+        
+        document.getElementById('sphere-btn').addEventListener('click', function() {
+            setActiveButton('sphere-btn');
+            createSphere();
+        });
+        
+        document.getElementById('cylinder-btn').addEventListener('click', function() {
+            setActiveButton('cylinder-btn');
+            createCylinder();
+        });
+        
+        document.getElementById('torus-btn').addEventListener('click', function() {
+            setActiveButton('torus-btn');
+            createTorus();
+        });
+        
+        document.getElementById('basic-btn').addEventListener('click', function() {
+            setActiveButton('basic-btn', 'material');
+            currentMaterial = 'basic';
+            updateObjectMaterial();
+        });
+        
+        document.getElementById('normal-btn').addEventListener('click', function() {
+            setActiveButton('normal-btn', 'material');
+            currentMaterial = 'normal';
+            updateObjectMaterial();
+        });
+        
+        document.getElementById('lambert-btn').addEventListener('click', function() {
+            setActiveButton('lambert-btn', 'material');
+            currentMaterial = 'lambert';
+            updateObjectMaterial();
+        });
+        
+        document.getElementById('phong-btn').addEventListener('click', function() {
+            setActiveButton('phong-btn', 'material');
+            currentMaterial = 'phong';
+            updateObjectMaterial();
+        });
+        
+        // Configuration des événements des couleurs
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.color-option').forEach(el => {
+                    el.classList.remove('active');
+                });
+                this.classList.add('active');
+                updateColor(parseInt(this.getAttribute('data-color')));
+            });
+        });
+        
+        // Fonction pour définir le bouton actif
+        function setActiveButton(buttonId, type = 'shape') {
+            if (type === 'shape') {
+                document.querySelectorAll('.button-group button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+            } else {
+                document.querySelectorAll('.button-group:nth-of-type(3) button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+            }
+            document.getElementById(buttonId).classList.add('active');
+        }
+        
+        // Mise à jour du matériau de l'objet
+        function updateObjectMaterial() {
+            if (currentObject) {
+                const currentColor = document.querySelector('.color-option.active').getAttribute('data-color');
+                const newMaterial = createMaterial(parseInt(currentColor));
+                
+                // Remplacer le matériau
+                currentObject.material.dispose();
+                currentObject.material = newMaterial;
+            }
+        }
+        
+        // Initialisation de l'application
+        init();
+    </script>
+</body>
+</html>
