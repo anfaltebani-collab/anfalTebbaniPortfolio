@@ -1506,3 +1506,26 @@ html {
     }
 
 }
+
+.project-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:10px 15px;
+    border-radius:50px;
+    background:#4ACFEE;
+    color:#fff;
+    text-decoration:none;
+    font-weight:400;
+    transition:.3s ease;
+}
+
+.project-link:hover{
+    background:#0B1F3A;
+    transform:translateY(-3px);
+    box-shadow:0 10px 25px rgba(0,0,0,.2);
+}
+
+.project-link i{
+    font-size:13px;
+}
